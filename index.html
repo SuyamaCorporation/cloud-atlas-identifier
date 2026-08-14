@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>雲の種類図鑑</title>
+<script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gradient-to-b from-sky-100 to-blue-50 min-h-screen">
+
+<div class="max-w-3xl mx-auto px-4 py-8">
+  <h1 class="text-3xl font-bold text-center text-sky-700 mb-2">雲の種類 図鑑</h1>
+  <p class="text-center text-gray-500 mb-2">国際雲分類 全10種 — 高度・特徴・天気サイン</p>
+
+  <!-- 高度ビジュアル -->
+  <div class="bg-white rounded-2xl shadow-lg p-5 mb-6 overflow-hidden">
+    <h2 class="font-bold text-gray-700 mb-3">雲の高度層ビジュアル</h2>
+    <div class="relative" style="height:260px;">
+      <!-- 高層帯 -->
+      <div class="absolute left-0 right-0 bg-blue-50 border-b border-blue-200 flex items-center" style="top:0;height:80px;">
+        <span class="text-xs text-blue-400 font-semibold ml-3">高層（6,000〜12,000m）</span>
+        <div class="ml-6 flex gap-4">
+          <div class="text-center"><span class="text-2xl">☁️</span><p class="text-xs text-gray-600">巻雲</p></div>
+          <div class="text-center"><span class="text-2xl">🌫️</span><p class="text-xs text-gray-600">巻積雲</p></div>
+          <div class="text-center"><span class="text-2xl">🌥️</span><p class="text-xs text-gray-600">巻層雲</p></div>
+        </div>
+      </div>
+      <!-- 中層帯 -->
+      <div class="absolute left-0 right-0 bg-sky-50 border-b border-sky-200 flex items-center" style="top:80px;height:80px;">
+        <span class="text-xs text-sky-500 font-semibold ml-3">中層（2,000〜6,000m）</span>
+        <div class="ml-6 flex gap-4">
+          <div class="text-center"><span class="text-2xl">⛅</span><p class="text-xs text-gray-600">高積雲</p></div>
+          <div class="text-center"><span class="text-2xl">🌦️</span><p class="text-xs text-gray-600">高層雲</p></div>
+          <div class="text-center"><span class="text-2xl">🌧️</span><p class="text-xs text-gray-600">乱層雲</p></div>
+        </div>
+      </div>
+      <!-- 低層帯 -->
+      <div class="absolute left-0 right-0 bg-gray-50 flex items-center" style="top:160px;height:100px;">
+        <span class="text-xs text-gray-500 font-semibold ml-3">低層（地表〜2,000m）</span>
+        <div class="ml-6 flex gap-3 flex-wrap">
+          <div class="text-center"><span class="text-2xl">🌤️</span><p class="text-xs text-gray-600">積雲</p></div>
+          <div class="text-center"><span class="text-2xl">⛈️</span><p class="text-xs text-gray-600">積乱雲</p></div>
+          <div class="text-center"><span class="text-2xl">🌫️</span><p class="text-xs text-gray-600">層雲</p></div>
+          <div class="text-center"><span class="text-2xl">☁️</span><p class="text-xs text-gray-600">層積雲</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- フィルター -->
+  <div class="flex flex-wrap gap-2 mb-6 justify-center">
+    <button onclick="filterLayer('')" id="f-all" class="px-4 py-2 rounded-full bg-sky-500 text-white font-semibold text-sm">全て</button>
+    <button onclick="filterLayer('high')" id="f-high" class="px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm">高層</button>
+    <button onclick="filterLayer('mid')" id="f-mid" class="px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm">中層</button>
+    <button onclick="filterLayer('low')" id="f-low" class="px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm">低層</button>
+    <button onclick="filterLayer('vertical')" id="f-vertical" class="px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm">垂直発達</button>
+  </div>
+
+  <!-- 雲カードグリッド -->
+  <div id="cloud-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8"></div>
+
+  <!-- 天気シグナル早見表 -->
+  <div class="bg-white rounded-2xl shadow p-5">
+    <h2 class="font-bold text-gray-700 mb-4">天気シグナル早見表</h2>
+    <div id="weather-table" class="space-y-2"></div>
+  </div>
+</div>
+
+<script>
+function escapeHtml(str) {
+  return String(str).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+const clouds = [
+  {
+    name:'積雲', latin:'Cumulus', abbr:'Cu', layer:'low', emoji:'🌤️',
+    altitude:'600〜2,000m', shape:'わた雲・こんもりした丸い形',
+    desc:'晴天の日によく見られる白くふくらんだ雲。底部は平らで上部は丸くもこもこしている。',
+    weather:'晴れ〜曇り', signal:'sunny', tip:'発達すると積乱雲になる前触れ',
+    color:'from-yellow-50 to-sky-50', border:'border-yellow-200'
+  },
+  {
+    name:'積乱雲', latin:'Cumulonimbus', abbr:'Cb', layer:'vertical', emoji:'⛈️',
+    altitude:'地表〜12,000m', shape:'かなとこ雲・巨大な塔状',
+    desc:'「雷雲」とも呼ばれる最大の雲。上部が鉄床（かなとこ）状に広がる。激しい雨・雷・ひょうをもたらす。',
+    weather:'大雨・雷・竜巻', signal:'storm', tip:'飛行機が最も避ける危険な雲',
+    color:'from-gray-100 to-gray-200', border:'border-red-300'
+  },
+  {
+    name:'層雲', latin:'Stratus', abbr:'St', layer:'low', emoji:'🌫️',
+    altitude:'地表〜600m', shape:'霞のような一様な灰色層',
+    desc:'地表近くに広がる霞や霧に似た低い雲。山の中腹を覆うことも多い。霧雨を降らすことがある。',
+    weather:'曇り・霧雨', signal:'cloudy', tip:'山岳地帯ではガス（霧）とほぼ同義',
+    color:'from-gray-50 to-slate-100', border:'border-gray-300'
+  },
+  {
+    name:'層積雲', latin:'Stratocumulus', abbr:'Sc', layer:'low', emoji:'☁️',
+    altitude:'600〜2,000m', shape:'丸いかたまりが列状・波状に並ぶ',
+    desc:'世界で最もよく見られる雲。灰色〜白色の塊が規則的に並ぶ。日本の冬の曇り空の主役。',
+    weather:'曇り〜薄曇り', signal:'cloudy', tip:'寒冷前線後に現れやすい',
+    color:'from-slate-50 to-gray-100', border:'border-slate-200'
+  },
+  {
+    name:'高積雲', latin:'Altocumulus', abbr:'Ac', layer:'mid', emoji:'⛅',
+    altitude:'2,000〜6,000m', shape:'うろこ雲・ひつじ雲',
+    desc:'中空に広がる白〜灰色の丸い塊の雲。うろこ・ひつじ・さばに例えられる。',
+    weather:'曇り・変化の前触れ', signal:'change', tip:'朝に現れると午後に雨の可能性',
+    color:'from-sky-50 to-blue-50', border:'border-sky-200'
+  },
+  {
+    name:'高層雲', latin:'Altostratus', abbr:'As', layer:'mid', emoji:'🌦️',
+    altitude:'2,000〜6,000m', shape:'灰色〜青みがかった一様な層',
+    desc:'空全体を覆う灰色の雲の層。太陽が「すりガラス越し」のように見える。雨の前兆。',
+    weather:'雨（6〜24時間後）', signal:'rain', tip:'乱層雲に厚みが出ると本降り開始',
+    color:'from-blue-50 to-slate-100', border:'border-blue-200'
+  },
+  {
+    name:'乱層雲', latin:'Nimbostratus', abbr:'Ns', layer:'mid', emoji:'🌧️',
+    altitude:'300〜3,000m', shape:'暗い灰色の厚い層・空全体を覆う',
+    desc:'長時間の雨・雪をもたらす暗い厚い雲。太陽が全く見えなくなる。温暖前線に伴う。',
+    weather:'持続的な雨・雪', signal:'rain', tip:'数時間〜数日続く雨の主犯',
+    color:'from-gray-200 to-slate-200', border:'border-gray-400'
+  },
+  {
+    name:'巻雲', latin:'Cirrus', abbr:'Ci', layer:'high', emoji:'☁️',
+    altitude:'6,000〜12,000m', shape:'すじ雲・馬の尾・繊維状',
+    desc:'高高度の氷晶でできた繊細な白い雲。馬のしっぽや鳥の羽根に似た形をする。',
+    weather:'晴れ（変化の前兆も）', signal:'sunny', tip:'量が増えると天気悪化のサイン',
+    color:'from-white to-blue-50', border:'border-blue-100'
+  },
+  {
+    name:'巻積雲', latin:'Cirrocumulus', abbr:'Cc', layer:'high', emoji:'🌫️',
+    altitude:'6,000〜12,000m', shape:'さざ波雲・細かい白い粒が広がる',
+    desc:'高高度に広がる小さな白い粒が波紋のように並ぶ。イワシ雲・うろこ雲とも呼ばれる。',
+    weather:'晴れ（翌日変化も）', signal:'change', tip:'秋に多く見られる季節の雲',
+    color:'from-sky-50 to-white', border:'border-sky-100'
+  },
+  {
+    name:'巻層雲', latin:'Cirrostratus', abbr:'Cs', layer:'high', emoji:'🌥️',
+    altitude:'6,000〜12,000m', shape:'薄いベール状・空全体を覆う',
+    desc:'空全体を薄く覆う氷晶の雲。太陽や月に「かさ（ハロ）」現象を起こす。',
+    weather:'雨（12〜24時間後）', signal:'rain', tip:'ハロが見えたら翌日は雨の可能性大',
+    color:'from-blue-50 to-indigo-50', border:'border-indigo-100'
+  }
+];
+
+const signalColors = {
+  sunny: 'bg-yellow-100 text-yellow-800',
+  cloudy: 'bg-gray-200 text-gray-700',
+  rain: 'bg-blue-100 text-blue-800',
+  storm: 'bg-red-100 text-red-800',
+  change: 'bg-orange-100 text-orange-800'
+};
+const signalLabels = { sunny:'晴れ', cloudy:'曇り', rain:'雨', storm:'嵐', change:'変化' };
+
+let currentFilter = '';
+
+function filterLayer(layer) {
+  currentFilter = layer;
+  ['all','high','mid','low','vertical'].forEach(f => {
+    document.getElementById('f-'+f).className = f === (layer||'all')
+      ? 'px-4 py-2 rounded-full bg-sky-500 text-white font-semibold text-sm'
+      : 'px-4 py-2 rounded-full bg-gray-200 text-gray-700 font-semibold text-sm';
+  });
+  renderClouds();
+}
+
+function renderClouds() {
+  const list = currentFilter ? clouds.filter(c => c.layer === currentFilter) : clouds;
+  const el = document.getElementById('cloud-grid');
+  el.innerHTML = list.map(c => `
+    <div class="bg-gradient-to-br ${escapeHtml(c.color)} border ${escapeHtml(c.border)} rounded-2xl p-5 shadow-sm hover:shadow-md transition">
+      <div class="flex items-start justify-between mb-3">
+        <div>
+          <div class="flex items-center gap-2 mb-1">
+            <span class="text-3xl" role="img" aria-label="${escapeHtml(c.name)}">${c.emoji}</span>
+            <div>
+              <h3 class="font-bold text-gray-800 text-lg leading-tight">${escapeHtml(c.name)}</h3>
+              <p class="text-xs text-gray-400">${escapeHtml(c.latin)} (${escapeHtml(c.abbr)})</p>
+            </div>
+          </div>
+        </div>
+        <span class="text-xs px-2 py-1 rounded-full font-semibold ${signalColors[c.signal]}">${escapeHtml(signalLabels[c.signal])}</span>
+      </div>
+      <p class="text-xs text-sky-600 font-semibold mb-1">高度: ${escapeHtml(c.altitude)}</p>
+      <p class="text-xs text-gray-500 mb-2 font-semibold">形: ${escapeHtml(c.shape)}</p>
+      <p class="text-sm text-gray-700 mb-3">${escapeHtml(c.desc)}</p>
+      <div class="bg-white bg-opacity-60 rounded-xl p-3">
+        <p class="text-xs text-gray-600"><strong>天気サイン:</strong> ${escapeHtml(c.weather)}</p>
+        <p class="text-xs text-blue-600 mt-1">💡 ${escapeHtml(c.tip)}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderWeatherTable() {
+  const table = [
+    { cloud:'巻雲（すじ雲）増加', signal:'🌧️ 12〜24時間後に雨', icon:'⚠️' },
+    { cloud:'巻層雲（ハロ現象）', signal:'🌧️ 翌日に雨の可能性大', icon:'⚠️' },
+    { cloud:'高層雲が厚くなる', signal:'🌧️ 6時間以内に雨', icon:'🔴' },
+    { cloud:'乱層雲が現れる', signal:'🌧️ 現在進行中または直後に雨', icon:'🔴' },
+    { cloud:'積乱雲（かなとこ雲）', signal:'⛈️ 直ちに強雨・雷・突風', icon:'🚨' },
+    { cloud:'積雲が縦に発達', signal:'⛈️ 午後に雷雨の危険', icon:'🚨' },
+    { cloud:'高積雲（うろこ雲）朝', signal:'🌦️ 午後に不安定化の可能性', icon:'⚠️' },
+    { cloud:'巻積雲（さざ波）', signal:'🌤️ 当日は晴れ（翌日変化も）', icon:'✅' },
+    { cloud:'積雲が小さいまま維持', signal:'☀️ 晴天維持の可能性高い', icon:'✅' },
+    { cloud:'層積雲（一様）', signal:'☁️ 曇り継続・雨は弱い', icon:'✅' }
+  ];
+  const el = document.getElementById('weather-table');
+  el.innerHTML = table.map(r => `
+    <div class="flex items-start gap-3 p-3 bg-gray-50 rounded-xl">
+      <span class="text-xl shrink-0" role="img" aria-label="天気サイン">${r.icon}</span>
+      <div class="flex-1">
+        <p class="font-semibold text-gray-700 text-sm">${escapeHtml(r.cloud)}</p>
+        <p class="text-sm text-gray-600">${escapeHtml(r.signal)}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+renderClouds();
+renderWeatherTable();
+</script>
+</body>
+</html>
